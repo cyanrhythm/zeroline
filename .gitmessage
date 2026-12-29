@@ -1,0 +1,91 @@
+# ── 提交信息格式 ─────────────────────────────────────────────────
+#
+#   <type>(<scope>): <简短描述>
+#
+#   <正文：为什么改、改成了什么、否决了什么方案>
+#
+#   <页脚：关联 Issue、破坏性变更>
+#
+# 主题行 ≤ 72 字符，祈使句（"新增"而不是"新增了"），结尾不加句号。
+# 一个提交只做一件事；跨模块的改动拆成多个提交。
+#
+# ── type ─────────────────────────────────────────────────────────
+#   feat      新功能（新协议动态化 / 新系统模拟 / 新 GM 能力）
+#   fix       修复缺陷
+#   perf      性能（启动耗时、协议处理耗时、数据库开销）
+#   refactor  重构，不改变外部行为
+#   docs      文档（README / TODO）
+#   test      测试（tools/test_core.py 等）
+#   build     构建 / 依赖 / 打包（tools/build_mod_pak.py、requirements）
+#   ci        CI 配置
+#   chore     杂项（清理、重命名、忽略规则）
+#   revert    回滚
+#
+# 破坏性变更在 type 后加 `!`，并在页脚写 BREAKING CHANGE: 说明影响。
+#
+# ── scope（按模块）──────────────────────────────────────────────
+#   net       TCP/UDP/HTTP 监听循环与进程生命周期（server/net_server.py）
+#   session   握手、加密帧、协议分发（server/session*.py）
+#   store     SQLite schema、mixin 业务逻辑、事务（server/store/）
+#   gacha     抽卡规则与卡池状态（store/mixins_gacha.py、gacha_config）
+#   gm        GM HTTP API 与页面（server/gm_http.py、gm_ui.html）
+#   data      server/data 配置 JSON、抓包重放、pak_keys（首次建库引导数据）
+#   proto     server/proto_src 与 server/proto_gen
+#   mod       mod pak、BaseVersion.ini、ConnectConfig.lua
+#   launcher  tools/launcher-src（NoAdminLauncher.exe）
+#   tools     tools/ 下的配置导出、同步、调试工具
+#   docs      docs/ 下的文档（TODO.md / SKILL.md）
+#   deps      依赖升级（cryptography、protobuf 等）
+#   release   版本号与发版流程
+#   repo      仓库级约定（.gitmessage、.gitattributes、钩子）
+#
+# ── 正文写什么 ───────────────────────────────────────────────────
+#   只写代码之外的信息：为什么这么改、被否决的方案、上游约束、
+#   用户可见的影响（游戏内表现 / 客户端协议变化）。不要复述 diff。
+#   修 bug 时写清根因（触发条件 → 表面现象 → 真正的成因）。
+#   动态化一组协议时写明命令号范围与状态存放的 role_state 键。
+#
+# ── 这个仓库特有的几条 ───────────────────────────────────────────
+# · server/data/silver_offline.db 是运行时存档，会被服务端/GM 页面
+#   持续改写。除非明确改了初始化模板或 schema 迁移，不要把运行时
+#   产生的 db / -wal / -shm 改动带进提交。
+# · 协议变更：改 cmd_id.proto 或 cs_*.proto 后需同步重新生成
+#   server/proto_gen/*_pb2.py，并确认 cmd_id 新增号段不与已有冲突。
+# · 配置数据以 tools/build_*.py 为源头导出到 server/data/*.json，
+#   再用 tools/sync_configs.py --sync-db 同步进 SQLite static_kv；
+#   不要手改生成出来的 json 却不同步生成脚本。
+# · 动态协议处理要写 SQLite 并推送对应通知（10212/10404/20802/...），
+#   多表写入走 OfflineStore 事务并在失败时 rollback。
+# · 改 mod/ConnectConfig.lua 或 BaseVersion.ini 后需重新打包
+#   pakchunk999（GM 页面「启动游戏」或 tools/build_mod_pak.py）；
+#   Lua 顶部日志路径与 SRV 端口（19000）是硬编码的，改动要同步。
+# · 改动 store/session/gacha 后跑一遍 tools/test_core.py 回归。
+# · 协议未完整实现（仍走抓包重放）的改动不要声称已动态化，
+#   同步更新 README「已知限制」与 TODO 的完成标记。
+#
+# ── 页脚 ─────────────────────────────────────────────────────────
+#   Closes #12                 关联并关闭 Issue
+#   Refs #12                   仅关联
+#   BREAKING CHANGE: <影响>     破坏性变更，与 type! 配套
+#
+#   不要添加署名编码代理的 Co-authored-by trailer：历史记录的是谁拥有
+#   这次改动，而不是哪个工具敲的字。人类协作者照常署名。
+#
+# ── 示例 ─────────────────────────────────────────────────────────
+#   feat(store): 通缉令商店商品抽取与限购持久化
+#
+#   21032/21034 按 P_WantedPosterShop.Param 随机抽取货架并记录已购
+#   数量，购买时校验限购并推送背包/货币变更，状态写入
+#   role_state.wanted_shop_state。
+#
+#   fix(store): 修复跨日后商店限购未重置
+#
+#   根因：限购计数只比较日期字符串，旧记录残留导致跨日后仍判定
+#   为已购满；改为按当前周期键判断并在不匹配时重建计数。
+#
+#   docs: 补充启动流程与校验链路 Mermaid 图
+#
+#   refactor(session): 按业务域拆分协议 handler
+#
+# ── 启用 ─────────────────────────────────────────────────────────
+#   git config --local commit.template .gitmessage

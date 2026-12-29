@@ -1,0 +1,46 @@
+# 统一换行符为 LF，避免 Windows 工作区被转成 CRLF
+#
+# 本项目在 Windows 上运行（游戏本体与启动器均为 Windows 程序），
+# 而服务端与配置数据（Python / JSON / Lua / SQLite）统一使用 LF
+# 可避免跨平台协作时的 diff 噪声与脚本解析问题。
+
+* text=auto eol=lf
+
+# 明确二进制文件，避免被当作文本处理
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.ttf  binary
+*.otf  binary
+*.woff  binary
+*.woff2 binary
+*.mp3  binary
+*.flac binary
+*.m4a  binary
+*.zip  binary
+*.gz   binary
+*.7z   binary
+*.exe  binary
+*.dll  binary
+*.pak  binary
+*.db   binary
+*.luac binary
+
+# Windows 专用脚本保留 CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+
+# 明确各类文本文件，便于 GitHub 语言统计与 diff
+*.md   text
+*.toml text
+*.yml  text
+*.yaml text
+*.json text
+*.lua  text
+*.proto text

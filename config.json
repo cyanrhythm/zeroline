@@ -1,0 +1,43 @@
+{
+  "version": {
+    "tag": "CNPRODWin3.4.0",
+    "hotfix": {
+      "design_data": {
+        "base_url": "https://autopatchcn.juequling.com/design_data/3.4_live/output_20542020_ad7e38a145/client/",
+        "data_revision": "20542020",
+        "md5_files": "[{\"fileName\":\"data_version\",\"fileSize\":3245,\"fileMD5\":\"2813643660808129280\"}]"
+      },
+      "game_res": {
+        "audio_revision": "20542020",
+        "base_url": "https://autopatchcn.juequling.com/game_res/3.4_live/output_20542020_ad7e38a145/client/",
+        "branch": "3.4_live",
+        "md5_files": "[{\"fileName\":\"res_version\",\"fileSize\":1618485,\"fileMD5\":\"2981965483555868458\"},{\"fileName\":\"audio_version\",\"fileSize\":49179,\"fileMD5\":\"2386298820638509238\"},{\"fileName\":\"base_revision\",\"fileSize\":4,\"fileMD5\":\"4524394692449115962\"}]",
+        "res_revision": "20542020"
+      },
+      "silence_data": {
+        "base_url": "https://autopatchcn.juequling.com/design_data/3.4_live/output_20542020_ad7e38a145/client_silence/",
+        "md5_files": "[{\"fileName\":\"silence_version\",\"fileSize\":170,\"fileMD5\":\"15743752729912902833\"}]",
+        "silence_revision": "20542020"
+      }
+    },
+    "audio_overlay": null
+  },
+  "region_name": "cecilia",
+  "region_title": "Cecilia",
+  "training_override": {
+    "combat_pause": {
+      "revision": "v3.1",
+      "stage_index": 6
+    }
+  },
+  "hadal": {
+    "zones": [
+      {"entrance": "hadal_zone_scheduled_1", "id": 62063},
+      {"entrance": "hadal_zone_stable", "id": 61001},
+      {"entrance": "hadal_zone_defensive", "id": 61002},
+      {"entrance": "hadal_zone_ambush", "id": 61003},
+      {"entrance": "boss_challenge_trial_1", "id": 690511},
+      {"entrance": "boss_challenge_adversity_1", "id": 690512}
+    ]
+  }
+}

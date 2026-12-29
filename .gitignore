@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+*.log
+logs/
+
+# Runtime state
+zeroline-storage/
+*.db
+*.sqlite*
+
+# Extracted / generated game data (never commit)
+server/data/upstream/
+server/data/generated/
+server/data/schema.json
+server/data/template_tb/
+server/data/textmap/
+server/data/levelworld/
+
