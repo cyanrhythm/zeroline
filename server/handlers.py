@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import importlib
 import logging
-import os
 from typing import TYPE_CHECKING, Callable
 
 from server.protocol import ptypes
@@ -67,10 +66,6 @@ def execute(session: "Session") -> None:
     if session.sink.ack_packet_id != 0:
         _log.debug("unhandled command id: %d", session.command.cmd_id)
         session.sink.respond(ptypes.make("DummyScRsp"))
-        if os.environ.get("ZEROLINE_DEBUG_PARTNER") == "1":
-            from server.session_handlers_partner import partner_archive_message
-
-            session.sink.respond(partner_archive_message(session.player))
 
 
 __all__ = ["HANDLER_MODULES", "Handler", "build_registry", "execute", "get_handlers"]

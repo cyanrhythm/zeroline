@@ -14,7 +14,7 @@ def build_partner_archive_data(player) -> ptypes.Message:
         max_level = int(cfg["max_level"])
         avatar_ids = list(cfg.get("avatar_ids") or [])
         avatar_id = int(avatar_ids[0]) if avatar_ids else 0
-        # 所有可解锁角色默认满信赖；动态壁纸/信赖界面依赖 level 与解锁标志
+        # 所有可解锁角色默认满信赖，供合作者档案/信赖界面读取
         entries.append(
             ptypes.make(
                 "MOHJGNLIFOI",
