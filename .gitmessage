@@ -10,58 +10,67 @@
 # 一个提交只做一件事；跨模块的改动拆成多个提交。
 #
 # ── type ─────────────────────────────────────────────────────────
-#   feat      新功能（新协议动态化 / 新系统模拟 / 新 GM 能力）
+#   feat      新功能（新协议 / 新系统模拟 / 新 GM / 工具能力）
 #   fix       修复缺陷
 #   perf      性能（启动耗时、协议处理耗时、数据库开销）
 #   refactor  重构，不改变外部行为
-#   docs      文档（README / TODO）
-#   test      测试（tools/test_core.py 等）
-#   build     构建 / 依赖 / 打包（tools/build_mod_pak.py、requirements）
-#   ci        CI 配置
+#   docs      文档（README / docs/*.md）
+#   test      测试（tests/）
+#   data      静态数据转换 / 协议 schema / retcode / 模板表
+#   tools     开发、导入、差分工具（tools/ 下脚本）
 #   chore     杂项（清理、重命名、忽略规则）
 #   revert    回滚
 #
 # 破坏性变更在 type 后加 `!`，并在页脚写 BREAKING CHANGE: 说明影响。
 #
 # ── scope（按模块）──────────────────────────────────────────────
-#   net       TCP/UDP/HTTP 监听循环与进程生命周期（server/net_server.py）
-#   session   握手、加密帧、协议分发（server/session*.py）
-#   store     SQLite schema、mixin 业务逻辑、事务（server/store/）
-#   gacha     抽卡规则与卡池状态（store/mixins_gacha.py、gacha_config）
-#   gm        GM HTTP API 与页面（server/gm_http.py、gm_ui.html）
-#   data      server/data 配置 JSON、抓包重放、pak_keys（首次建库引导数据）
-#   proto     server/proto_src 与 server/proto_gen
-#   mod       mod pak、BaseVersion.ini、ConnectConfig.lua
-#   launcher  tools/launcher-src（NoAdminLauncher.exe）
-#   tools     tools/ 下的配置导出、同步、调试工具
-#   docs      docs/ 下的文档（TODO.md / SKILL.md）
-#   deps      依赖升级（cryptography、protobuf 等）
-#   release   版本号与发版流程
-#   repo      仓库级约定（.gitmessage、.gitattributes、钩子）
+#   proto     协议编解码、XOR/RSA、动态 schema（server/protocol/）
+#   gateway   Gateway 握手、连接与命令循环（server/gateway.py、net_server.py、session.py）
+#   http      登录链、query_gateway、SDK/公告接口（server/http_server.py、sdk.py）
+#   handler   协议分发与 handler 注册（server/handlers.py）
+#   player    登录与玩家基础信息（session_handlers_player.py、game/player.py）
+#   avatar    代理人、皮肤、形态、养成（session_handlers_avatar.py）
+#   item      武器、驱动盘、背包（session_handlers_item.py）
+#   quest     任务、空洞、档案、战斗信息与结算（session_handlers_quest.py、game/battle.py、temporaries.py）
+#   world     主城、场景、交互、大世界（session_handlers_world.py、session_handlers_big_scene.py）
+#   map       区域/楼层地图数据（session_handlers_map.py）
+#   misc      系统设置、杂项、动态壁纸、编队（session_handlers_misc.py、game/post_girl_config.py）
+#   partner   合作者档案、信赖数据（session_handlers_partner.py、game/partner_config.py）
+#   storage   存档模型、持久化、二进制存档（game/storage.py、bin_storage.py、store/）
+#   sync      PlayerSyncScNotify、场景/玩家同步链路（game/player.py、pack.py）
+#   data      server/data 生成配置、模板表、textmap、LevelWorld
+#   tools     tools/ 脚本（提取、导入、差分、测试客户端）
+#   docs      docs/ 与 README
+#   repo      仓库级约定（.gitmessage、.gitignore、.gitattributes）
 #
 # ── 正文写什么 ───────────────────────────────────────────────────
 #   只写代码之外的信息：为什么这么改、被否决的方案、上游约束、
 #   用户可见的影响（游戏内表现 / 客户端协议变化）。不要复述 diff。
 #   修 bug 时写清根因（触发条件 → 表面现象 → 真正的成因）。
-#   动态化一组协议时写明命令号范围与状态存放的 role_state 键。
+#   新增命令时写清请求/响应消息名与 cmd id、影响哪条同步通知；
+#   如果只是最小数据或占位实现，要明确写“最小实现/未完整”。
 #
 # ── 这个仓库特有的几条 ───────────────────────────────────────────
-# · server/data/silver_offline.db 是运行时存档，会被服务端/GM 页面
-#   持续改写。除非明确改了初始化模板或 schema 迁移，不要把运行时
-#   产生的 db / -wal / -shm 改动带进提交。
-# · 协议变更：改 cmd_id.proto 或 cs_*.proto 后需同步重新生成
-#   server/proto_gen/*_pb2.py，并确认 cmd_id 新增号段不与已有冲突。
-# · 配置数据以 tools/build_*.py 为源头导出到 server/data/*.json，
-#   再用 tools/sync_configs.py --sync-db 同步进 SQLite static_kv；
-#   不要手改生成出来的 json 却不同步生成脚本。
-# · 动态协议处理要写 SQLite 并推送对应通知（10212/10404/20802/...），
-#   多表写入走 OfflineStore 事务并在失败时 rollback。
-# · 改 mod/ConnectConfig.lua 或 BaseVersion.ini 后需重新打包
-#   pakchunk999（GM 页面「启动游戏」或 tools/build_mod_pak.py）；
-#   Lua 顶部日志路径与 SRV 端口（19000）是硬编码的，改动要同步。
-# · 改动 store/session/gacha 后跑一遍 tools/test_core.py 回归。
-# · 协议未完整实现（仍走抓包重放）的改动不要声称已动态化，
-#   同步更新 README「已知限制」与 TODO 的完成标记。
+# · server/data/generated/、server/data/upstream/、zeroline-storage/、*.db 均已
+#   被 .gitignore 排除；不要提交运行时存档或解包/生成数据。
+#   生成数据用 tools/extract_schema.py / extract_retcode.py / convert_assets.py 重建。
+# · 协议 schema / retcode 改动后重新运行对应 tools/extract_*.py；
+#   不要手改 server/data/generated/ 里的生成 JSON。
+# · 运行时存档由 zeroline-storage/zeroline.db（SQLite）持久化；改动 Storage
+#   字段时保持旧存档 JSON 向后兼容（缺失字段给默认值），并确认
+#   bin_storage version 15 的解析/导出字节一致（tests/test_bin_storage.py）。
+# · 新增/修改 handler 时注册到对应 session_handlers_*.py 的 HANDLERS，
+#   并同步 docs/TRACKER.md、docs/ROADMAP.md 的 handler 计数与状态；
+#   未完整实现的命令要标注“最小/占位”。
+# · 改动协议、存档、模板表或基础 handler 后运行完整回归：
+#   py -3.12 -m compileall -q server tools tests zeroline.py
+#   py -3.12 -m unittest discover -s tests
+# · 配置数据以 tools/build_*.py / tools/convert_assets.py 等生成脚本为源头，
+#   生成到 server/data/generated/*.json 与 template_tb/*.bin；不要只改生成物。
+# · 改动真机行为（协议字段、PlayerSyncScNotify、动态壁纸/编队等）尽量在
+#   docs/TRACKER.md 记录真机验证结果（CNPRODWin3.4.0 客户端）。
+# · 未实现功能按 zinni 语义返回 DummyScRsp 或最小合法响应；不要声称已完整实现，
+#   同步更新 README「已知限制」/ docs/ROADMAP.md / docs/TRACKER.md。
 #
 # ── 页脚 ─────────────────────────────────────────────────────────
 #   Closes #12                 关联并关闭 Issue
@@ -72,18 +81,19 @@
 #   这次改动，而不是哪个工具敲的字。人类协作者照常署名。
 #
 # ── 示例 ─────────────────────────────────────────────────────────
-#   feat(store): 通缉令商店商品抽取与限购持久化
+#   feat(misc): 下发全部 PostGirl 动态壁纸并支持切换保存
 #
-#   21032/21034 按 P_WantedPosterShop.Param 随机抽取货架并记录已购
-#   数量，购买时校验限购并推送背包/货币变更，状态写入
-#   role_state.wanted_shop_state。
+#   GetMiscDataCsReq 原先只下发 3510055，其余动态壁纸因不在
+#   post_girl_item_list 中全部带锁；现下发 PostGirlConfigTemplateTb
+#   的 71 条记录，并实现 HCLMJNBMIAJ 保存 show_post_girl_id_list 与
+#   随机播放开关，通过 PlayerSyncScNotify.misc.post_girl 同步并落盘。
 #
-#   fix(store): 修复跨日后商店限购未重置
+#   fix(storage): 修复跨周目 QuickTeam 编队未同步
 #
-#   根因：限购计数只比较日期字符串，旧记录残留导致跨日后仍判定
-#   为已购满；改为按当前周期键判断并在不匹配时重建计数。
+#   根因：编辑请求只更新内存，未标记 needs_player_sync_notify；
+#   改为写入后发送 PlayerSyncScNotify.misc.quick_team 并持久化。
 #
-#   docs: 补充启动流程与校验链路 Mermaid 图
+#   docs: 补充动态壁纸解锁机制与 PostGirl 数据来源
 #
 #   refactor(session): 按业务域拆分协议 handler
 #
