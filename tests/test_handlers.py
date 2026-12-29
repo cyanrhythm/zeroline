@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 from server import gateway
 from server.config import Config
 from server.game import templates
+from server.game.post_girl_config import POST_GIRL_IDS
 from server.protocol import crypto, ptypes, wire
 from server.protocol.retcode import Retcode
 from server.store.store import Store
@@ -336,6 +337,34 @@ class HandlersFlowTest(unittest.TestCase):
         self.assertEqual(misc.player_accessory.control_guise_avatar_id, 1681)
         self.assertFalse(misc.photo_camera.master_mode)
         self.assertTrue(len(misc.photo_camera.camera_stickers) > 0)
+        # 动态壁纸：PostGirl 全量已解锁，并可切换保存
+        self.assertEqual(
+            [item.id for item in misc.post_girl.post_girl_item_list],
+            list(POST_GIRL_IDS),
+        )
+        self.assertEqual(misc.post_girl.show_post_girl_id_list, [3510055])
+        rsp, notifications = client.call(
+            "HCLMJNBMIAJ",
+            IFCPHJEEBON=[3510064],
+            post_girl_random_toggle=True,
+        )
+        self.assertEqual(rsp.retcode, 0)
+        sync_notifies = [m for n, m in notifications if n == "PlayerSyncScNotify"]
+        self.assertTrue(sync_notifies)
+        self.assertEqual(
+            list(sync_notifies[-1].misc.post_girl.show_post_girl_id_list),
+            [3510064],
+        )
+        self.assertTrue(sync_notifies[-1].misc.post_girl.post_girl_random_toggle)
+        rsp, _ = client.call("GetMiscDataCsReq")
+        self.assertEqual(rsp.data.post_girl.show_post_girl_id_list, [3510064])
+        self.assertTrue(rsp.data.post_girl.post_girl_random_toggle)
+        rsp, _ = client.call(
+            "HCLMJNBMIAJ",
+            IFCPHJEEBON=[999999],
+            post_girl_random_toggle=False,
+        )
+        self.assertEqual(rsp.retcode, Retcode.RET_INVALID_REQUEST_DATA)
         quick_teams = misc.quick_team.quick_team_list
         self.assertEqual(len(quick_teams), 6)
         self.assertEqual(

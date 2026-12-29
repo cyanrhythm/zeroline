@@ -5,6 +5,7 @@ import logging
 
 from server import client
 from server.game import pack, templates
+from server.game.post_girl_config import POST_GIRL_IDS
 from server.game.storage import (
     QUICK_TEAM_COUNT,
     QuickTeamAvatarStorage,
@@ -23,6 +24,7 @@ PLANNED_HANDLERS: tuple[str, ...] = (
     "CameraMasterModeToggleCsReq",
     "QuickTeamEditCsReq",
     "QuickTeamModNameCsReq",
+    "HCLMJNBMIAJ",
 )
 
 
@@ -80,8 +82,13 @@ def GetMiscDataCsReq(session) -> None:
         ),
         post_girl=ptypes.make(
             "PostGirlInfo",
-            show_post_girl_id_list=[3510055],
-            post_girl_item_list=[ptypes.make("PostGirlItem", id=3510055)],
+            show_post_girl_id_list=list(player.storage.post_girl_show_ids)
+            or [3510055],
+            post_girl_random_toggle=bool(player.storage.post_girl_random_toggle),
+            post_girl_item_list=[
+                ptypes.make("PostGirlItem", id=int(post_girl_id))
+                for post_girl_id in POST_GIRL_IDS
+            ],
         ),
         business_card=ptypes.make("BusinessCardData"),
         player_accessory=ptypes.make(
@@ -120,10 +127,40 @@ def GetMiscDataCsReq(session) -> None:
         misc_data.photo_camera = photo_camera
 
     session.respond(ptypes.make("GetMiscDataScRsp", data=misc_data))
-    # 主动下发合作者档案/信赖数据（客户端动态壁纸等界面依赖）
-    from server.session_handlers_partner import partner_archive_message
 
-    session.notify(partner_archive_message(session.player))
+
+def HCLMJNBMIAJ(session) -> None:
+    """动态壁纸切换/随机播放设置（cmd 9946）。"""
+    request = session.decode_body()
+    player = session.player
+    show_ids = [int(v) for v in request.IFCPHJEEBON]
+    if (
+        not show_ids
+        or len(show_ids) > 5
+        or any(post_girl_id not in POST_GIRL_IDS for post_girl_id in show_ids)
+    ):
+        return session.fail(Retcode.RET_INVALID_REQUEST_DATA)
+    player.storage.post_girl_show_ids = show_ids
+    player.storage.post_girl_random_toggle = bool(
+        request.post_girl_random_toggle
+    )
+    player.needs_save = True
+    session.notify(
+        ptypes.make(
+            "PlayerSyncScNotify",
+            misc=ptypes.make(
+                "MiscSync",
+                post_girl=ptypes.make(
+                    "PostGirlSync",
+                    show_post_girl_id_list=show_ids,
+                    post_girl_random_toggle=bool(
+                        request.post_girl_random_toggle
+                    ),
+                ),
+            ),
+        )
+    )
+    session.success()
 
 
 def ModSystemSettingsCsReq(session) -> None:
@@ -289,4 +326,5 @@ HANDLERS = {
     "CameraMasterModeToggleCsReq": CameraMasterModeToggleCsReq,
     "QuickTeamEditCsReq": QuickTeamEditCsReq,
     "QuickTeamModNameCsReq": QuickTeamModNameCsReq,
+    "HCLMJNBMIAJ": HCLMJNBMIAJ,
 }

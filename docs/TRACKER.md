@@ -1,6 +1,6 @@
 # zeroline 进度清单
 
-当前阶段：**P0/P1 完成，P2/P3 核心功能已实现，真机 CN 3.4.0 客户端已登录进主城**（52 项测试通过；52/52 CN handler + 2 个 OS 最新 handler + 2 个 QuickTeam handler；完整命令流集成测试 + 真机验收通过；zinni 存档解析导出字节一致）
+当前阶段：**P0/P1 完成，P2/P3 核心功能已实现，真机 CN 3.4.0 客户端已登录进主城**（52 项测试通过；52/52 CN handler + 2 个 OS 最新 handler + 2 个 QuickTeam handler + 1 个合作者档案 + 1 个动态壁纸 handler；完整命令流集成测试 + 真机验收通过；zinni 存档解析导出字节一致）
 
 ## 模块进度
 
@@ -128,7 +128,7 @@
   - `appLoginByPassword` 用 zeroline 的 `crypto.encrypt_for_server` 加密账号/密码，zinni 返回 retcode=0 / token；
   - `PlayerGetTokenCsReq` 用 zeroline ptypes 编码并 `initial_vector` XOR，zinni 正确返回 cmd 1290 的 `PlayerGetTokenScRsp`（uid 匹配、server_rand_key/sign 各 172B）。
 - `zeroline serve` + `tools/test_client.py`：HTTP 登录 → Gateway 握手全链路通过。
-- `tests/test_handlers.py`：确定性 server_rand_key 下走完 56 个 handler 的完整命令流（角色/武器/驱动盘/皮肤/形态/设置/杂项/QuickTeam 编队/主城/交互/队伍/楼层/视野对象/训练场/危局战斗/结算），验证响应、通知序列与 SQLite 落盘/重连恢复；52 项测试全绿。
+- `tests/test_handlers.py`：确定性 server_rand_key 下走完 58 个 handler 的完整命令流（角色/武器/驱动盘/皮肤/形态/设置/杂项/QuickTeam 编队/动态壁纸切换/合作者档案/主城/交互/队伍/楼层/视野对象/训练场/危局战斗/结算），验证响应、通知序列与 SQLite 落盘/重连恢复；52 项测试全绿。
 - 真机验收（CNPRODWin3.4.0 客户端 + `teller.exe`）：HTTP 登录 200 → query_gateway 200 → Gateway 握手 → `EnterWorldCsReq` → 客户端 `OnAllNpcLoaded` / `OnAllEntityLoadFinish` / `SceneSwitch：完成切换`（成功进入主城）；服务端无异常，玩家存档 133 KB 落盘；114 帧中 26 帧命中已实现 handler，88 帧未实现返回 DummyScRsp（与 zinni CN 分支覆盖一致）。
 - `tools/import_zinni_accounts.py`：把 zinni `sdk_accounts.bin`（username/password_hash/token）导入 SQLite，保留 uid 与 token；导入账号首次密码登录自动重设本地 pbkdf2 哈希。
 - 同步 zinni OS 最新分支：双精英/Boss 战模板表与 `GetBattleInfoCsReq`/`BeginBossBattleCsReq`、Hugie 核心技加成、双精英/VR Boss 交互页、hadal 区域过滤去重、默认 control guise 1681；新增 GM `/gm` 与 `/api/gm/*` 管理接口及测试。
@@ -136,3 +136,4 @@
 - 真机交互验收（Round 6）：缓存账号自动登录 → 主城加载 → 键盘移动 / 地图（`GetAreaMapDataCsReq` 响应并使区域列表切换预览）/ 日程界面；`GetBattleInfoCsReq` 新增 handler 被真实客户端调用并成功；服务端零异常。
 - 真机地图探索（Round 8）：切换“VR 拟真空间/破碎布亚斯特”地图预览；观测到地图 marker 相关未实现命令 `9106`/`163` 突发请求（DummyScRsp）；新增 `--log-file`/`--log-level` 日志配置与测试。
 - 真机编队修复（Round 9）：`GetMiscDataCsReq` 原先未填充 `MiscData.quick_team`，导致“勋域编队”界面 6 个编队全部为空；现已默认下发 6 个 `QuickTeam`（编队 1 预置 1011/1021/1031，其余留空可编辑），并实现 `QuickTeamEditCsReq` / `QuickTeamModNameCsReq` 持久化与 `PlayerSyncScNotify.misc.quick_team` 同步；同时修复 `ptypes.make` 与字段名 `name` 冲突的问题。真机实测客户端发送 `QuickTeamEditCsReq slot=1, avatars=[1651,1661,1611]` 被正确接受并落盘，用户确认编队系统已修复。
+- 真机动态壁纸修复（Round 10）：定位到壁纸解锁列表来自 `MiscData.post_girl.post_girl_item_list`（PostGirlConfigTemplateTb 共 71 条）；此前只填了 1 条 3510055（雷米埃尔），所以其它壁纸全部带锁，而 zinni 默认填 3510063（卡芙卡）因此显示不同。现下发全部 71 条 `PostGirlItem`，实现 `HCLMJNBMIAJ`（`show_post_girl_id_list` + `post_girl_random_toggle`）保存并同步 `PlayerSyncScNotify.misc.post_girl`，切换后落盘持久化。真机验证全部壁纸解锁、切换成功且选择写入存档。

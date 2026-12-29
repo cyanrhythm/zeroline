@@ -251,6 +251,8 @@ class Storage:
         self.keymaps: dict[str, list[list[int]]] = {"keyboard": [], "mouse": []}
         self.global_flags: dict[str, bool] = {"camera_master_mode": False}
         self.quick_teams: list[QuickTeamStorage] = default_quick_teams()
+        self.post_girl_show_ids: list[int] = [3510055]
+        self.post_girl_random_toggle: bool = False
 
     # ------------------------------------------------------------------ defaults
     @classmethod
@@ -367,6 +369,10 @@ class Storage:
             },
             "global_flags": dict(self.global_flags),
             "quick_teams": [t.to_dict() for t in self.quick_teams],
+            "post_girl": {
+                "show_ids": list(self.post_girl_show_ids),
+                "random_toggle": self.post_girl_random_toggle,
+            },
         }
 
     @classmethod
@@ -412,6 +418,14 @@ class Storage:
             storage.quick_teams = [
                 QuickTeamStorage.from_dict(t) for t in raw.get("quick_teams", [])
             ]
+        post_girl = raw.get("post_girl", {})
+        show_ids = [
+            int(v) for v in post_girl.get("show_ids", [3510055])
+        ]
+        storage.post_girl_show_ids = show_ids or [3510055]
+        storage.post_girl_random_toggle = bool(
+            post_girl.get("random_toggle", False)
+        )
         return storage
 
     def load_from_file(self, path: str) -> None:

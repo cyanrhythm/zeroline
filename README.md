@@ -2,7 +2,7 @@
 
 面向《绝区零》国服 **CNPRODWin3.4.0** 的本地离线服务端，使用 Python 重写实现。
 
-> **当前状态：P0/P1 完成，P2/P3 核心功能已实现，真机 CN 3.4.0 客户端已登录并进入主城，完成移动 / 地图 / 日程界面交互验证。** 协议层、静态数据转换、HTTP 登录链、Gateway 握手与命令循环、完整 Player/Storage 模型与持久化、`pack`/`battle`/`Temporaries`、zinni CN 分支全部 **52 个 handler + OS 最新 2 个 handler + QuickTeam 编队管理 2 个 handler（共 56 个）** 均已实现并通过集成测试与真机验证；GM 页（`/gm`）、`print-player`/`pack-player`（zinni 二进制存档 ↔ JSON）、zinni 账号/存档导入、`tools/diff_zinni.py` 均已可用。待办：大世界/训练场/危局等玩法链路真机验证与细节打磨（见 [docs/ROADMAP.md](docs/ROADMAP.md)）。
+> **当前状态：P0/P1 完成，P2/P3 核心功能已实现，真机 CN 3.4.0 客户端已登录并进入主城，完成移动 / 地图 / 日程 / 动态壁纸界面交互验证。** 协议层、静态数据转换、HTTP 登录链、Gateway 握手与命令循环、完整 Player/Storage 模型与持久化、`pack`/`battle`/`Temporaries`、zinni CN 分支全部 **52 个 handler + OS 最新 2 个 handler + QuickTeam 编队 2 个 handler + 合作者档案 1 个 + 动态壁纸 1 个（共 58 个）** 均已实现并通过集成测试与真机验证；动态壁纸全部解锁并支持切换持久化；GM 页（`/gm`）、`print-player`/`pack-player`（zinni 二进制存档 ↔ JSON）、zinni 账号/存档导入、`tools/diff_zinni.py` 均已可用。待办：大世界/训练场/危局等玩法链路真机验证与细节打磨（见 [docs/ROADMAP.md](docs/ROADMAP.md)）。
 
 ## 参考与来源
 
