@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from server.game import battle, pack, templates
+from server.game.quest_config import QUESTS_BY_TYPE
 from server.game.temporaries import HadalBattle, HadalOptions, Member, Summary
 from server.protocol import ptypes
 from server.protocol.retcode import Retcode
@@ -37,6 +38,11 @@ BUDDY_TEAM_ASSISTING = 3
 
 def GetQuestDataCsReq(session) -> None:
     request = session.decode_body()
+    main_quest_ids = list(QUESTS_BY_TYPE.get(1, ()))
+    main_quests = [
+        ptypes.make("QuestInfo", id=int(quest_id), state=2)
+        for quest_id in main_quest_ids
+    ]
     double_elite_quests = [
         ptypes.make("QuestInfo", id=int(quest_id))
         for quest_id in templates.DoubleEliteQuest.table.items("id")
@@ -52,6 +58,12 @@ def GetQuestDataCsReq(session) -> None:
             quest_data=ptypes.make(
                 "QuestData",
                 quest_collection_list=[
+                    ptypes.make(
+                        "QuestCollection",
+                        quest_type=1,
+                        finished_quest_id_list=main_quest_ids,
+                        quest_list=main_quests,
+                    ),
                     ptypes.make(
                         "QuestCollection",
                         quest_type=15,
@@ -75,10 +87,28 @@ def GetHollowDataCsReq(session) -> None:
 
 
 def GetArchiveDataCsReq(session) -> None:
+    avatar_ids = [
+        int(avatar_id)
+        for avatar_id in templates.AvatarBase.table.items("id")
+    ]
+    entries = [
+        ptypes.make(
+            "ECDEBOCBJNN",
+            AMJCEMFLHEO=int(avatar_id),
+            BBOIGFGOPCN=True,
+        )
+        for avatar_id in avatar_ids
+    ]
     session.respond(
         ptypes.make(
             "GetArchiveDataScRsp",
-            archive_data=ptypes.make("ArchiveData"),
+            archive_data=ptypes.make(
+                "ArchiveData",
+                AIBMDNPHHAN=avatar_ids,
+                NNKFDLFLABE=avatar_ids,
+                NAKCMLALLGE=avatar_ids,
+                OBPCIAJJGJB=entries,
+            ),
         )
     )
 
