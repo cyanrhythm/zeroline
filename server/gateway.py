@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import random
 import socket
 import threading
 import time
@@ -12,7 +11,7 @@ from typing import Any
 
 from server.config import Config
 from server.game.player import Player
-from server.game.storage import Storage, add_random_equipment
+from server.game.storage import Storage
 from server.game.temporaries import Temporaries
 from server.handlers import execute
 from server.net_util import parse_host_port
@@ -189,8 +188,6 @@ class GatewayServer:
             except (ValueError, KeyError, TypeError):
                 _log.exception("failed to parse stored player data for uid %d", uid)
         storage = Storage.init_defaults()
-        rng = random.Random(int(time.time() * 1000))
-        add_random_equipment(storage, rng, 500)
         self._save_storage(uid, storage)
         return storage
 

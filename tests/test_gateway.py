@@ -127,7 +127,7 @@ class GatewayTest(unittest.TestCase):
             self.assertEqual(rsp.retcode, 0)
             info = rsp.self_basic_info
             self.assertEqual(info.nick_name, b"xeondev")
-            self.assertEqual(info.level, 1)
+            self.assertEqual(info.level, 60)
             self.assertEqual(info.control_avatar_id, 2011)
 
             # GetServerTimestampCsReq

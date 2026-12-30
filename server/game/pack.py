@@ -16,8 +16,7 @@ TEAM_OP_NONE = 0
 TEAM_OP_REPLACE_TEAM = 3
 
 
-def _skills_list() -> list[ptypes.Message]:
-    levels = (12, 12, 12, 12, 12, 7, 12)
+def _skills_list(levels: list[int] | tuple[int, ...] = (12, 12, 12, 12, 12, 7, 12)) -> list[ptypes.Message]:
     return [
         ptypes.make("AvatarSkillLevel", skill_type=skill_type, level=level)
         for skill_type, level in enumerate(levels)
@@ -53,7 +52,7 @@ def avatar_info(avatar: Any) -> ptypes.Message:
         cur_weapon_uid=avatar.weapon_uid_maybe or 0,
         unlocked_talent_num=avatar.unlocked_talent_num,
         mindscape_tab_state=list(avatar.mindscape_tab),
-        skill_type_level=_skills_list(),
+        skill_type_level=_skills_list(getattr(avatar, "skill_levels", (12, 12, 12, 12, 12, 7, 12))),
         passive_skill_level=6,
         dressed_equip_list=dressed,
         show_weapon_type=show_weapon,
@@ -109,7 +108,7 @@ def self_basic_info(player: Any) -> ptypes.Message:
     return ptypes.make(
         "SelfBasicInfo",
         nick_name="xeondev",
-        level=1,
+        level=60,
         name_change_times=1,
         world_level=5,
         avatar_id=role.avatar,

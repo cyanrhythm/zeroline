@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 from server import gateway
 from server.config import Config
 from server.game import templates
+from server.game.item_config import DEFAULT_MATERIAL_STOCK
 from server.game.post_girl_config import POST_GIRL_IDS
 from server.protocol import crypto, ptypes, wire
 from server.protocol.retcode import Retcode
@@ -165,7 +166,7 @@ class HandlersFlowTest(unittest.TestCase):
         rsp, _ = client.call("GetSelfBasicInfoCsReq")
         info = rsp.self_basic_info
         self.assertEqual(info.nick_name, b"xeondev")
-        self.assertEqual(info.level, 1)
+        self.assertEqual(info.level, 60)
         self.assertEqual(info.control_avatar_id, 2011)
 
         # 角色
@@ -180,7 +181,8 @@ class HandlersFlowTest(unittest.TestCase):
         self.assertEqual(anby.skill_type_level[5].level, 7)
         self.assertEqual(anby.skill_type_level[0].level, 12)
         self.assertEqual(list(anby.mindscape_tab_state), [False, False, False, True, True, True])
-        self.assertEqual(len(anby.dressed_equip_list), 0)
+        self.assertEqual(len(anby.dressed_equip_list), 6)
+        self.assertGreater(anby.cur_weapon_uid, 0)
 
         rsp, _ = client.call("AvatarFavoriteCsReq", avatar_id=1011, is_favorite=True)
         self.assertEqual(rsp.retcode, 0)
@@ -196,7 +198,7 @@ class HandlersFlowTest(unittest.TestCase):
         self.assertEqual(rsp.weapon_list[0].refine_level, 5)
 
         rsp, _ = client.call("GetEquipDataCsReq")
-        self.assertEqual(len(rsp.equip_list), 500)
+        self.assertEqual(len(rsp.equip_list), 396)
         equip0 = rsp.equip_list[0]
         equip1 = rsp.equip_list[1]
         self.assertEqual(len(equip0.propertys), 1)
@@ -219,7 +221,11 @@ class HandlersFlowTest(unittest.TestCase):
         anby = {a.id: a for a in rsp.avatar_list}[1011]
         self.assertEqual(anby.cur_weapon_uid, 0)
 
-        # 驱动盘穿脱
+        # 驱动盘穿脱（默认已装备 6 件推荐驱动盘）
+        rsp, _ = client.call(
+            "EquipmentUnDressCsReq", avatar_id=1011, undress_index_list=[1]
+        )
+        self.assertEqual(rsp.retcode, 0)
         rsp, _ = client.call(
             "EquipmentDressCsReq",
             equip_uid=equip0.uid,
@@ -230,11 +236,19 @@ class HandlersFlowTest(unittest.TestCase):
         rsp, _ = client.call("GetAvatarDataCsReq")
         anby = {a.id: a for a in rsp.avatar_list}[1011]
         self.assertEqual(
-            [(e.index, e.equip_uid) for e in anby.dressed_equip_list],
-            [(1, equip0.uid)],
+            {
+                e.index: e.equip_uid
+                for e in anby.dressed_equip_list
+            }[1],
+            equip0.uid,
         )
+        self.assertEqual(len(anby.dressed_equip_list), 6)
         rsp, _ = client.call(
             "EquipmentUnDressCsReq", avatar_id=1011, undress_index_list=[1]
+        )
+        self.assertEqual(rsp.retcode, 0)
+        rsp, _ = client.call(
+            "EquipmentUnDressCsReq", avatar_id=1011, undress_index_list=[2]
         )
         self.assertEqual(rsp.retcode, 0)
         rsp, _ = client.call(
@@ -290,8 +304,14 @@ class HandlersFlowTest(unittest.TestCase):
         self.assertEqual(rsp.retcode, Retcode.RET_AVATAR_PARAM_ERROR)
 
         rsp, _ = client.call("GetItemDataCsReq")
-        self.assertEqual(len(rsp.material_list), templates.AvatarSkinBase.table.count)
-        self.assertEqual(rsp.material_list[0].count, 1)
+        self.assertGreaterEqual(
+            len(rsp.material_list),
+            len(DEFAULT_MATERIAL_STOCK) + templates.AvatarSkinBase.table.count,
+        )
+        self.assertEqual(rsp.material_list[0].id, 1)
+        self.assertEqual(
+            rsp.material_list[0].count, DEFAULT_MATERIAL_STOCK[1]
+        )
 
         # 系统设置
         rsp, _ = client.call("GetSystemSettingsCsReq", type=4)
@@ -675,7 +695,7 @@ class HandlersFlowTest(unittest.TestCase):
         pkg = training_scene.dungeon.dungeon_package_info
         self.assertEqual(len(pkg.avatar_list), 66)
         self.assertEqual(len(pkg.weapon_list), 106)
-        self.assertEqual(len(pkg.equip_list), 500)
+        self.assertEqual(len(pkg.equip_list), 396)
         self.assertEqual(len(training_scene.dungeon.avatar_list), 2)
         rsp, _ = client.call(
             "StartTrainingQuestCsReq",

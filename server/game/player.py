@@ -54,6 +54,7 @@ class PlayerAvatar:
     awake_enabled: bool
     skin_id_maybe: int | None
     form_id_maybe: int | None
+    skill_levels: list[int]
 
 
 @dataclass
@@ -176,6 +177,7 @@ class Player:
             awake_enabled=sa.awake_enabled,
             skin_id_maybe=None if sa.dressed_skin_id == 0 else sa.dressed_skin_id,
             form_id_maybe=sa.id + sa.form_index if sa.form_index != 0 else None,
+            skill_levels=list(sa.skill_levels),
         )
 
     def avatars(self) -> list[PlayerAvatar]:
@@ -282,9 +284,40 @@ class Player:
         sa.dressed_equipment = [
             avatar.dressed_equipment.get(slot) for slot in range(1, 7)
         ]
+        if len(avatar.skill_levels) == 7:
+            sa.skill_levels = [int(v) for v in avatar.skill_levels]
 
     def has_weapon_with_uid(self, uid: int) -> bool:
         return self.storage.get_weapon_index_by_uid(uid) is not None
+
+    # ------------------------------------------------------------------ items
+    def get_material_count(self, item_id: int) -> int:
+        return int(self.storage.materials.get(int(item_id), 0))
+
+    def add_material(self, item_id: int, count: int) -> None:
+        item_id = int(item_id)
+        if count <= 0:
+            return
+        self.storage.materials[item_id] = (
+            self.get_material_count(item_id) + int(count)
+        )
+        self.needs_save = True
+
+    def consume_material(self, item_id: int, count: int) -> bool:
+        item_id = int(item_id)
+        count = int(count)
+        if count < 0:
+            return False
+        have = self.get_material_count(item_id)
+        if have < count:
+            return False
+        remaining = have - count
+        if remaining == 0:
+            self.storage.materials.pop(item_id, None)
+        else:
+            self.storage.materials[item_id] = remaining
+        self.needs_save = True
+        return True
 
     def get_weapon_by_uid(self, uid: int) -> PlayerWeapon | None:
         index = self.storage.get_weapon_index_by_uid(uid)

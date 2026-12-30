@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from server.protocol import ptypes
 from server.protocol.retcode import Retcode
-from server.game import templates
+from server.game import pack, templates
 from server.game.player import is_main_avatar
 
 PLANNED_HANDLERS: tuple[str, ...] = (
@@ -16,18 +16,7 @@ PLANNED_HANDLERS: tuple[str, ...] = (
 
 
 def _self_basic_info(player) -> ptypes.Message:
-    role = player.storage.role
-    return ptypes.make(
-        "SelfBasicInfo",
-        nick_name="xeondev",
-        level=1,
-        name_change_times=1,
-        world_level=5,
-        avatar_id=role.avatar,
-        combat_avatar_id=role.avatar,
-        control_avatar_id=role.control_avatar,
-        control_guise_avatar_id=player.get_control_guise_avatar_id(),
-    )
+    return pack.self_basic_info(player)
 
 
 def PlayerLoginCsReq(session) -> None:

@@ -7,6 +7,9 @@ from server.protocol.retcode import Retcode
 
 PLANNED_HANDLERS: tuple[str, ...] = (
     "GetAvatarDataCsReq",
+    "PKPOKHFEBCC",
+    "MCDIFEHBNJF",
+    "FDKBNMCLCAP",
     "AvatarFavoriteCsReq",
     "WeaponDressCsReq",
     "WeaponUnDressCsReq",
@@ -179,6 +182,82 @@ def AvatarSetFormCsReq(session) -> None:
     session.success()
 
 
+def PKPOKHFEBCC(session) -> None:
+    """角色升级（cmd 568，客户端当前命名为 PKPOKHFEBCC）。"""
+    request = session.decode_body()
+    player = session.player
+    avatar = player.get_avatar_by_id(int(request.avatar_id))
+    if avatar is None:
+        return session.fail(Retcode.RET_AVATAR_PARAM_ERROR)
+    target_level = int(request.BHIKBOKENCC)
+    if target_level <= avatar.level:
+        return session.fail(Retcode.RET_AVATAR_LEVEL_NOT_ENOUGH)
+    if target_level > avatar.rank * 10 or target_level > 60:
+        return session.fail(Retcode.RET_AVATAR_MAX_LEVEL_LIMIT)
+    materials: dict[int, int] = {}
+    for kv in request.GBJOEANDLLI:
+        item_id = int(kv.key)
+        count = int(kv.value)
+        if item_id <= 0 or count <= 0:
+            return session.fail(Retcode.RET_ITEM_NOT_FOUND)
+        materials[item_id] = materials.get(item_id, 0) + count
+    if not materials:
+        return session.fail(Retcode.RET_ITEM_NOT_FOUND)
+    for item_id, count in materials.items():
+        if player.get_material_count(item_id) < count:
+            return session.fail(Retcode.RET_ITEM_NOT_FOUND)
+    for item_id, count in materials.items():
+        player.consume_material(item_id, count)
+    avatar.level = target_level
+    player.update_avatar(avatar)
+    session.success()
+
+
+def MCDIFEHBNJF(session) -> None:
+    """角色职级晋升/突破（cmd 7299，客户端当前命名为 MCDIFEHBNJF）。"""
+    request = session.decode_body()
+    player = session.player
+    avatar = player.get_avatar_by_id(int(request.avatar_id))
+    if avatar is None:
+        return session.fail(Retcode.RET_AVATAR_PARAM_ERROR)
+    target_rank = int(request.OJLFPPBMNHH)
+    if target_rank != avatar.rank + 1:
+        return session.fail(Retcode.RET_AVATAR_PARAM_ERROR)
+    if avatar.rank >= 6 or target_rank > 6:
+        return session.fail(Retcode.RET_AVATAR_MAX_RANK_LIMIT)
+    if avatar.level < avatar.rank * 10:
+        return session.fail(Retcode.RET_AVATAR_LEVEL_NOT_ENOUGH)
+    avatar.rank = target_rank
+    player.update_avatar(avatar)
+    session.success()
+
+
+def FDKBNMCLCAP(session) -> None:
+    """角色技能升级（cmd 9971，客户端当前命名为 FDKBNMCLCAP）。"""
+    request = session.decode_body()
+    player = session.player
+    avatar = player.get_avatar_by_id(int(request.avatar_id))
+    if avatar is None:
+        return session.fail(Retcode.RET_AVATAR_PARAM_ERROR)
+    skill_type = int(request.skill_type)
+    if not 0 <= skill_type < 7:
+        return session.fail(Retcode.RET_AVATAR_UNKNOWN_SKILL)
+    max_level = 7 if skill_type == 5 else 12
+    if avatar.skill_levels[skill_type] >= max_level:
+        return session.fail(Retcode.RET_AVATAR_SKILL_MAX_LEVEL_LIMIT)
+    levels = list(avatar.skill_levels)
+    levels[skill_type] += 1
+    avatar.skill_levels = levels
+    player.update_avatar(avatar)
+    session.respond(
+        ptypes.make(
+            "JOLDMJFLPHG",
+            skill_type=skill_type,
+            retcode=0,
+        )
+    )
+
+
 HANDLERS = {
     "GetAvatarDataCsReq": GetAvatarDataCsReq,
     "AvatarFavoriteCsReq": AvatarFavoriteCsReq,
@@ -190,4 +269,7 @@ HANDLERS = {
     "AvatarSkinDressCsReq": AvatarSkinDressCsReq,
     "AvatarSkinUnDressCsReq": AvatarSkinUnDressCsReq,
     "AvatarSetFormCsReq": AvatarSetFormCsReq,
+    "PKPOKHFEBCC": PKPOKHFEBCC,
+    "MCDIFEHBNJF": MCDIFEHBNJF,
+    "FDKBNMCLCAP": FDKBNMCLCAP,
 }

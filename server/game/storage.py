@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from server.game import templates
+from server.game.item_config import DEFAULT_MATERIAL_STOCK
 
 CURRENT_FILE_VERSION = 15
 
@@ -31,6 +32,9 @@ class AvatarStorage:
     form_index: int = 0
     weapon_uid: int | None = None
     dressed_equipment: list[int | None] = field(default_factory=lambda: [None] * 6)
+    skill_levels: list[int] = field(
+        default_factory=lambda: [12, 12, 12, 12, 12, 7, 12]
+    )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -47,6 +51,7 @@ class AvatarStorage:
             "form_index": self.form_index,
             "weapon_uid": self.weapon_uid,
             "dressed_equipment": list(self.dressed_equipment),
+            "skill_levels": list(self.skill_levels),
         }
 
     @classmethod
@@ -71,6 +76,12 @@ class AvatarStorage:
             dressed_equipment=[
                 None if v is None else int(v)
                 for v in raw.get("dressed_equipment", [None] * 6)
+            ],
+            skill_levels=[
+                int(v)
+                for v in raw.get(
+                    "skill_levels", [12, 12, 12, 12, 12, 7, 12]
+                )
             ],
         )
 
@@ -253,6 +264,7 @@ class Storage:
         self.quick_teams: list[QuickTeamStorage] = default_quick_teams()
         self.post_girl_show_ids: list[int] = [3510055]
         self.post_girl_random_toggle: bool = False
+        self.materials: dict[int, int] = dict(DEFAULT_MATERIAL_STOCK)
 
     # ------------------------------------------------------------------ defaults
     @classmethod
@@ -283,6 +295,9 @@ class Storage:
             )
         for weapon_id in templates.Weapon.table.items("id"):
             storage.add_weapon(weapon_id, 5)
+        from server.game.recommended_loadout import apply_recommended_loadout
+
+        apply_recommended_loadout(storage)
         return storage
 
     # ------------------------------------------------------------------ helpers
@@ -373,6 +388,11 @@ class Storage:
                 "show_ids": list(self.post_girl_show_ids),
                 "random_toggle": self.post_girl_random_toggle,
             },
+            "materials": {
+                str(item_id): int(count)
+                for item_id, count in sorted(self.materials.items())
+                if int(count) > 0
+            },
         }
 
     @classmethod
@@ -426,6 +446,14 @@ class Storage:
         storage.post_girl_random_toggle = bool(
             post_girl.get("random_toggle", False)
         )
+        if raw.get("materials") is None:
+            storage.materials = dict(DEFAULT_MATERIAL_STOCK)
+        else:
+            storage.materials = {
+                int(item_id): int(count)
+                for item_id, count in raw.get("materials", {}).items()
+                if int(count) > 0
+            }
         return storage
 
     def load_from_file(self, path: str) -> None:
