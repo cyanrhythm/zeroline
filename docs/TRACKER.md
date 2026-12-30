@@ -1,6 +1,6 @@
 # zeroline 进度清单
 
-当前阶段：**P0/P1 完成，P2/P3 核心功能已实现，真机 CN 3.4.0 客户端已登录进主城**（52 项测试通过；52/52 CN handler + 2 个 OS 最新 handler + 2 个 QuickTeam handler + 1 个合作者档案 + 1 个动态壁纸 handler；完整命令流集成测试 + 真机验收通过；zinni 存档解析导出字节一致）
+当前阶段：**P0/P1 完成，P2/P3 核心功能已实现，真机 CN 3.4.0 客户端已登录进主城**（58 项测试通过；52/52 CN handler + 2 个 OS 最新 handler + 2 个 QuickTeam handler + 1 个合作者档案 + 1 个动态壁纸 + 3 个角色养成 handler；完整命令流集成测试 + 真机验收通过；zinni 存档解析导出字节一致）
 
 ## 模块进度
 
@@ -137,3 +137,4 @@
 - 真机地图探索（Round 8）：切换“VR 拟真空间/破碎布亚斯特”地图预览；观测到地图 marker 相关未实现命令 `9106`/`163` 突发请求（DummyScRsp）；新增 `--log-file`/`--log-level` 日志配置与测试。
 - 真机编队修复（Round 9）：`GetMiscDataCsReq` 原先未填充 `MiscData.quick_team`，导致“勋域编队”界面 6 个编队全部为空；现已默认下发 6 个 `QuickTeam`（编队 1 预置 1011/1021/1031，其余留空可编辑），并实现 `QuickTeamEditCsReq` / `QuickTeamModNameCsReq` 持久化与 `PlayerSyncScNotify.misc.quick_team` 同步；同时修复 `ptypes.make` 与字段名 `name` 冲突的问题。真机实测客户端发送 `QuickTeamEditCsReq slot=1, avatars=[1651,1661,1611]` 被正确接受并落盘，用户确认编队系统已修复。
 - 真机动态壁纸修复（Round 10）：定位到壁纸解锁列表来自 `MiscData.post_girl.post_girl_item_list`（PostGirlConfigTemplateTb 共 71 条）；此前只填了 1 条 3510055（雷米埃尔），所以其它壁纸全部带锁，而 zinni 默认填 3510063（卡芙卡）因此显示不同。现下发全部 71 条 `PostGirlItem`，实现 `HCLMJNBMIAJ`（`show_post_girl_id_list` + `post_girl_random_toggle`）保存并同步 `PlayerSyncScNotify.misc.post_girl`，切换后落盘持久化。真机验证全部壁纸解锁、切换成功且选择写入存档。
+- Sprint A/C 进展（Round 11）：默认存档固化 65 个角色专武与 66 个角色 6 件官方推荐驱动盘（4+2 套装/推荐主词条/推荐副词条，来源 `EquipmentAutoTemplateTb`）；新增物品/材料库存，`GetItemData` 下发 534 种养成材料；真机验证角色升级（cmd 568 `PKPOKHFEBCC`）、职级晋升（cmd 7299 `MCDIFEHBNJF`）、技能升级（cmd 9971 `FDKBNMCLCAP`）；`GetSelfBasicInfo` 等级提升到 60 并验证绳网等级门槛；`GetArchiveData` 恢复角色档案数据，`GetQuestData` 增加主线任务集合（数据层）。待继续：绳网日程主线列表字段/新手引导状态真机验证。

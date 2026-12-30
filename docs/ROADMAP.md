@@ -36,7 +36,7 @@
 - [x] `server/session.py`：Session/Sink + 完整 notify 链
 - [ ] `server/handlers.py` + P1 handler：
   - [x] `player`：`PlayerLoginCsReq`、`GetSelfBasicInfoCsReq`、`GetServerTimestampCsReq`、`KeepAliveNotify`、`ModAvatarCsReq`
-  - [x] `avatar`：`GetAvatarDataCsReq`、好感、武器/驱动盘/套装穿脱、皮肤、形态
+  - [x] `avatar`：`GetAvatarDataCsReq`、好感、武器/驱动盘/套装穿脱、皮肤、形态、角色升级（`PKPOKHFEBCC`）、职级晋升（`MCDIFEHBNJF`）、技能升级（`FDKBNMCLCAP`）
   - [x] `item`：`GetWeaponDataCsReq`、`GetEquipDataCsReq`、`GetItemDataCsReq`、`GetWishlistDataCsReq`
   - [x] `misc`：`GetSystemSettingsCsReq`、`GetMiscDataCsReq`（含 QuickTeamData、PostGirl 动态壁纸全量解锁）、`ModSystemSettingsCsReq`、`CameraMasterModeToggleCsReq`、`VideoGetInfoCsReq`、`QuickTeamEditCsReq`、`QuickTeamModNameCsReq`、`HCLMJNBMIAJ`（动态壁纸切换/随机播放）
   - [x] `partner`：`LBGOIPAONLJ`（合作者档案/信赖数据）
@@ -48,7 +48,7 @@
   - [x] `hadal_zone`：`GetHadalZoneDataCsReq`
 - [x] `server/game/player.py` / `storage.py` / `pack.py` / `battle.py` / `temporaries.py`：完整 Avatar/Weapon/Equipment 模型、默认存档 + 500 随机驱动盘、同步包、视野对象/实体生成、属性计算、QuickTeam 编队预设（6 队持久化 + 编辑/改名 + `PlayerSyncScNotify.misc.quick_team` 同步）
 
-> **覆盖度**：zinni CN 分支 52 个 handler 已全部对齐，并额外移植了 OS 最新分支（`kiddo` HEAD）的 `GetBattleInfoCsReq` / `BeginBossBattleCsReq`（CN schema 中对应混淆名 `NIDMEFIFIPN` / `EONBJEGFGAA`），以及真机新增的 `QuickTeamEditCsReq` / `QuickTeamModNameCsReq`、`LBGOIPAONLJ`、`HCLMJNBMIAJ`；同时同步了双精英/Boss 模板表、Hugie 核心技特殊加成、双精英/VR Boss 交互页、hadal 区域去重/过滤、默认 control guise（1681）等最新差异，合计 58 个 handler。
+> **覆盖度**：zinni CN 分支 52 个 handler 已全部对齐，并额外移植了 OS 最新分支（`kiddo` HEAD）的 `GetBattleInfoCsReq` / `BeginBossBattleCsReq`（CN schema 中对应混淆名 `NIDMEFIFIPN` / `EONBJEGFGAA`），以及真机新增的 `QuickTeamEditCsReq` / `QuickTeamModNameCsReq`、`LBGOIPAONLJ`、`HCLMJNBMIAJ`、`PKPOKHFEBCC`、`MCDIFEHBNJF`、`FDKBNMCLCAP`；同时同步了双精英/Boss 模板表、Hugie 核心技特殊加成、双精英/VR Boss 交互页、hadal 区域去重/过滤、默认 control guise（1681）等最新差异，合计 61 个 handler。
 
 **验收**：测试客户端完成 handshake + `PlayerLoginCsReq` + 各 `Get*Data`，响应与 zinni 差分一致；真机客户端能停在主城/大世界（若已有客户端与配套）。
 
